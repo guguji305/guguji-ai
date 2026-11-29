@@ -5,26 +5,41 @@ const sample = {
   title:el('caption').textContent, prompt:el('details').textContent
 };
 const endpoint = 'https://guguji-paint-desk.vercel.app/api/wire';
-const storageKey = 'guguji-studio-owner';
-const keyFormat = /^[A-Za-z0-9_-]{40,80}$/;
 const pendingStates = new Set(['submitting','running','waiting','review']);
 const labels = {submitting:'正在提交', running:'云端绘图中', waiting:'等待节点回传', review:'待核对', done:'已存云端', failed:'任务失败', stopped:'已停止'};
 const jobs = new Map();
-let owner = localStorage.getItem(storageKey) || '';
+const volatileStorage=new Map();
+function sessionValue(key,value){
+  if(value===undefined){
+    try{return sessionStorage.getItem(key)??volatileStorage.get(key);}catch{return volatileStorage.get(key);}
+  }
+  if(value===null)volatileStorage.delete(key);else volatileStorage.set(key,value);
+  try{if(value===null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,value);}catch{}
+}
+let guestKey=sessionValue('draw-guest');
+if(!/^[a-f0-9]{64}$/.test(guestKey||'')){
+  guestKey=Array.from(crypto.getRandomValues(new Uint8Array(32)),byte=>byte.toString(16).padStart(2,'0')).join('');
+  sessionValue('draw-guest',guestKey);
+}
+let currentIds;
+try{currentIds=new Set(JSON.parse(sessionValue('draw-current')||'[]'));}catch{currentIds=new Set();}
+let archiveToken='';
+let archiveTimer;
 let selected = '', index = 0, next = null, refreshing = false, changing = false, imageVersion = 0;
 let currentImage = '', currentImageAt = 0;
-let mode='draw', prepared=false, draftJob='';
-const fragment = new URLSearchParams(location.hash.slice(1));
-if (fragment.has('connect')) {
-  const code = fragment.get('connect');
-  history.replaceState(null, '', location.pathname + location.search);
-  if (keyFormat.test(code)) { owner = code; localStorage.setItem(storageKey, owner); }
+let mode=sessionValue('draw-mode')==='write'?'write':'draw', prepared=false, draftJob='';
+if(new URLSearchParams(location.hash.slice(1)).has('connect')){
+  history.replaceState(null,'',location.pathname+location.search);
 }
+try{localStorage.removeItem('guguji-studio-owner');}catch{}
 
 async function api(op, params = {}, body) {
   const url = new URL(endpoint);
   url.search = new URLSearchParams({op, ...params});
-  const headers = {Authorization:'Bearer ' + owner};
+  const id=params.id||body?.id;
+  const creating=['submit','write','manual'].includes(op);
+  const useArchive=op==='gallery'||(id&&!creating&&!currentIds.has(id)&&archiveToken);
+  const headers=op==='unlock'?{}:{Authorization:useArchive?'Gallery '+archiveToken:'Guest '+guestKey};
   const options = {headers, credentials:'omit', cache:'no-store', signal:AbortSignal.timeout(65000)};
   if (body) { headers['Content-Type']='application/json'; options.method='POST'; options.body=JSON.stringify(body); }
   const response = await fetch(url, options);
@@ -45,33 +60,50 @@ function progress(job) {
   return job.series ? '已出 '+job.images.length+' / '+job.count+' 张' : job.count+' 张';
 }
 function date(t) { return new Date(t).toLocaleString('zh-CN', {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }
-function clearPrivate() {
-  jobs.clear(); selected=''; index=0; next=null; currentImage=''; imageVersion++;
-  el('full').removeAttribute('src'); el('manualurl').value=''; el('manualurl').hidden=true;
-  el('manualmsg').textContent=''; el('feedback').textContent='';
-  draftJob='';el('draftText').value='';el('draftNote').textContent='';
+function closeArchive(){
+  archiveToken='';clearTimeout(archiveTimer);next=null;
+  for(const id of jobs.keys())if(!currentIds.has(id))jobs.delete(id);
+  if(selected&&!currentIds.has(selected)){selected='';index=0;currentImage='';}
+  for(const id of ['viewer','nodes'])if(el(id).open)el(id).close();
+  el('full').removeAttribute('src');el('manualurl').value='';el('manualurl').hidden=true;
+  draftJob='';el('draftText').value='';el('draftNote').textContent='';el('manualmsg').textContent='';
+  el('archivePassword').value='';el('archiveMsg').textContent='';
+  list();preview();
 }
-function pairing() {
-  el('logout').hidden = !owner; el('pairmsg').textContent=''; el('key').value=''; el('pair').showModal();
+function taskRow(job){
+  const row=document.createElement('button'), info=document.createElement('div');
+  const name=document.createElement('strong'), meta=document.createElement('small'), tag=document.createElement('span');
+  row.className='job';row.setAttribute('aria-pressed',String(job.id===selected));
+  name.textContent=job.prompt;meta.textContent=date(job.created)+' · '+progress(job);
+  tag.className='status '+job.status;tag.textContent=state(job);
+  row.onclick=()=>{selected=job.id;index=0;setMode(job.kind==='write'?'write':'draw',false);list();preview();};
+  info.append(name,meta);row.append(info,tag);return row;
 }
-function list() {
-  el('connect').textContent = owner ? '画室连接' : '连接画室';
-  const host=el('jobs'); host.replaceChildren();
-  const sorted=[...jobs.values()].sort((a,b) => b.created-a.created);
-  if (!sorted.length) {
-    const empty=document.createElement('p'); empty.className='empty';
-    empty.textContent=owner?'还没有绘图任务。':'连接私人画室后，可以查看任务和成图。'; host.append(empty);
+function list(){
+  const open=!!archiveToken;
+  el('archiveGate').hidden=open;el('jobs').hidden=el('refresh').hidden=el('lockArchive').hidden=!open;
+  el('more').hidden=!open||!next;
+  const sorted=[...jobs.values()].sort((a,b)=>b.created-a.created);
+  const live=sorted.filter(job=>currentIds.has(job.id));
+  const liveSection=live.length>0;
+  el('liveTasks').hidden=!liveSection;
+  el('currentJobs').replaceChildren(...(liveSection?live.map(taskRow):[]));
+  const host=el('jobs');host.replaceChildren();
+  if(!open)return;
+  for(const job of sorted)host.append(taskRow(job));
+  if(!sorted.length){
+    const empty=document.createElement('p');empty.className='empty';empty.textContent='还没有作品记录。';host.append(empty);
   }
-  for (const job of sorted) {
-    const row=document.createElement('button'), info=document.createElement('div');
-    const name=document.createElement('strong'), meta=document.createElement('small'), tag=document.createElement('span');
-    row.className='job'; row.setAttribute('aria-pressed',String(job.id===selected));
-    name.textContent=job.prompt; meta.textContent=date(job.created)+' · '+progress(job);
-    tag.className='status '+job.status; tag.textContent=state(job);
-    row.onclick=() => { selected=job.id; index=0; setMode(job.kind==='write'?'write':'draw',false); list(); preview(); };
-    info.append(name,meta); row.append(info,tag); host.append(row);
+}
+function saveCurrent(){
+  const latest=[...currentIds].at(-1);
+  for(const id of currentIds){
+    const job=jobs.get(id);
+    if(id!==latest&&job&&!pendingStates.has(job.status)){
+      currentIds.delete(id);if(!archiveToken)jobs.delete(id);
+    }
   }
-  el('more').hidden=!next;
+  sessionValue('draw-current',JSON.stringify([...currentIds]));
 }
 async function preview() {
   const version=++imageVersion, job=jobs.get(selected), hasImage=!!job?.images?.length;
@@ -114,30 +146,45 @@ async function preview() {
     el('large').disabled=false; currentImage=imageKey; currentImageAt=Date.now();
   } catch(error) { if(version===imageVersion) el('details').textContent=message(error); }
 }
-async function refresh(more=false) {
-  if (!owner||refreshing||changing) return;
-  refreshing=true; const identity=owner;
-  try {
-    const page=await api('gallery',more&&next?{cursor:next}:{});
-    if(owner!==identity)return;
-    for(const job of page.jobs) jobs.set(job.id,job);
-    if(more||!next||jobs.size<=page.jobs.length) next=page.next;
-    const active=[...jobs.values()].filter(j=>pendingStates.has(j.status));
-    for(const job of active) {
-      const {job:latest}=await api('status',{id:job.id});
-      if(owner!==identity)return;
-      jobs.set(job.id,latest);
+async function refresh(more=false){
+  if(refreshing||changing)return;
+  refreshing=true;const token=archiveToken;
+  try{
+    if(token){
+      const page=await api('gallery',more&&next?{cursor:next}:{});
+      if(token!==archiveToken)return;
+      for(const job of page.jobs)jobs.set(job.id,job);
+      if(more||!next||jobs.size<=page.jobs.length)next=page.next;
     }
-    if(!selected) selected=page.jobs.find(job=>(job.kind==='write')===(mode==='write')&&['running','submitting'].includes(job.status))?.id||'';
-    list(); await preview();
-  } catch(error) { if(owner===identity) el('feedback').textContent=message(error); }
-  finally { refreshing=false; }
+    const inspect=new Set([...currentIds].filter(id=>!jobs.has(id)));
+    for(const job of jobs.values())if(pendingStates.has(job.status))inspect.add(job.id);
+    for(const id of inspect){
+      try{
+        const {job}=await api('status',{id});
+        if(token!==archiveToken)return;
+        jobs.set(id,job);
+      }catch(error){
+        if(error.status!==404||!currentIds.has(id))throw error;
+        currentIds.delete(id);
+      }
+    }
+    saveCurrent();
+    if(!selected||!jobs.has(selected)){
+      const latest=[...currentIds].reverse().map(id=>jobs.get(id)).find(j=>j&&(j.kind==='write')===(mode==='write'));
+      selected=latest?.id||'';
+    }
+    list();await preview();
+  }catch(error){
+    if(token!==archiveToken)return;
+    if(error.status===401&&token){closeArchive();el('archiveMsg').textContent='作品册已锁定，请重新输入密码。';}
+    else el('feedback').textContent=message(error);
+  }finally{refreshing=false;}
 }
 function retryId(op,prompt,count,settings) {
-  const stored=JSON.parse(sessionStorage.getItem('draw-retry')||'null');
+  const stored=JSON.parse(sessionValue('draw-retry')||'null');
   if(stored && stored.op===op && stored.prompt===prompt && stored.count===count&&stored.settings===settings) return stored.id;
   const id=String(9999999999999-Date.now()).padStart(13,'0')+'-'+crypto.randomUUID();
-  sessionStorage.setItem('draw-retry', JSON.stringify({id,op,prompt,count,settings})); return id;
+  sessionValue('draw-retry', JSON.stringify({id,op,prompt,count,settings})); return id;
 }
 async function submit(manual) {
   if(changing)return;
@@ -148,7 +195,6 @@ async function submit(manual) {
     if(el('nodes').open)el('nodes').close();
     el('count').setCustomValidity('请填写有效的正整数张数');el('count').reportValidity();return;
   }
-  if(!owner){ if(el('nodes').open)el('nodes').close(); pairing(); return; }
   const feedback=el(manual?'manualmsg':'feedback'), op=manual?'manual':writing?'write':'submit';
   const [width,height]=writing?[1920,1088]:dimensions();
   if(!writing&&![width,height].every(n=>Number.isInteger(n)&&n>=256&&n<=4096&&n%16===0)){
@@ -160,7 +206,7 @@ async function submit(manual) {
   changing=true; el('draw').disabled=true; el('manual').disabled=true; feedback.textContent='正在连接云端…';
   try {
     const {job,input}=await api(op,{}, {id,prompt,count,...settings});
-    sessionStorage.removeItem('draw-retry'); jobs.set(job.id,job); selected=job.id; index=0;
+    sessionValue('draw-retry',null); currentIds.add(job.id);jobs.set(job.id,job);saveCurrent(); selected=job.id; index=0;
     list(); await preview();
     if(manual&&input) showInput(input);
     else feedback.textContent=job.note || state(job);
@@ -172,24 +218,37 @@ function showInput(url) {
   el('manualmsg').textContent=(job?.series?'当前为第 '+(Math.floor(job.images.length/4)+1)+' 批。每批回传后，重新打开云端接线领取下一批地址。':'')+'将地址粘贴到接收节点 #510 的 url。';
   el('manualurl').hidden=false; el('manualurl').value=url; el('manualurl').select();
 }
-el('connect').onclick=pairing;
-el('keyform').onsubmit=async event=>{
-  event.preventDefault(); const code=el('key').value.trim(), previous=owner;
-  if(!keyFormat.test(code)){el('pairmsg').textContent='请检查连接码是否复制完整。'; return;}
-  owner=code;
-  try { await api('gallery'); clearPrivate(); localStorage.setItem(storageKey,code); el('pair').close(); list(); await refresh(); }
-  catch(error){owner=previous;el('pairmsg').textContent=message(error);}
+el('archiveGate').onsubmit=async event=>{
+  event.preventDefault();
+  const button=event.currentTarget.querySelector('button');button.disabled=true;
+  el('archiveMsg').textContent='正在打开作品册…';
+  try{
+    const {token}=await api('unlock',{}, {password:el('archivePassword').value});
+    archiveToken=token;el('archivePassword').value='';
+    const page=await api('gallery');
+    if(archiveToken!==token)return;
+    for(const job of page.jobs)jobs.set(job.id,job);
+    next=page.next;el('archiveMsg').textContent='';list();
+    clearTimeout(archiveTimer);archiveTimer=setTimeout(closeArchive,Math.max(0,Number(token.split('.')[0])-Date.now()));
+  }catch(error){closeArchive();el('archiveMsg').textContent=message(error);el('archivePassword').focus();}
+  finally{button.disabled=false;}
 };
-el('logout').onclick=()=>{owner='';localStorage.removeItem(storageKey);sessionStorage.removeItem('draw-retry');clearPrivate();el('pair').close();list();preview();};
+el('lockArchive').onclick=closeArchive;
 el('compose').onsubmit=event=>{event.preventDefault();submit(false);};
 el('manual').onclick=()=>submit(true);
 el('wiring').onclick=async()=>{
   el('manualmsg').textContent=''; el('manualurl').hidden=true; el('nodes').showModal();
   if(jobs.get(selected)?.status==='waiting'){
-    try {const {input,job}=await api('wiring',{id:selected});if(job)jobs.set(job.id,job);if(input)showInput(input);else el('manualmsg').textContent='此任务已结束。';} catch(error){el('manualmsg').textContent=message(error);}
+    const id=selected,token=archiveToken;
+    try {
+      const {input,job}=await api('wiring',{id});
+      if(id!==selected||token!==archiveToken||!el('nodes').open)return;
+      if(job)jobs.set(job.id,job);
+      if(input)showInput(input);else el('manualmsg').textContent='此任务已结束。';
+    } catch(error){el('manualmsg').textContent=message(error);}
   }
 };
-el('refresh').onclick=()=>owner?refresh():pairing();
+el('refresh').onclick=()=>refresh();
 el('more').onclick=()=>refresh(true);
 el('prev').onclick=()=>{index--;preview();};el('next').onclick=()=>{index++;preview();};
 function viewerImage(){
@@ -254,10 +313,14 @@ function showSize(){
 }
 function setMode(next,reset=true){
   mode=next; const writing=mode==='write';
+  sessionValue('draw-mode',mode);
   el('drawMode').setAttribute('aria-pressed',String(!writing));el('writeMode').setAttribute('aria-pressed',String(writing));
   el('sizeControls').hidden=writing;el('count').disabled=writing;el('wiring').hidden=writing;
   el('drawLabel').textContent=writing?'生成提示词':'生成插画';showSize();
-  if(reset){selected='';index=0;prepared=false;el('feedback').textContent='';list();preview();}
+  if(reset){
+    selected=[...currentIds].reverse().find(id=>jobs.has(id)&&(jobs.get(id).kind==='write')===writing)||'';
+    index=0;prepared=false;el('feedback').textContent='';list();preview();
+  }
 }
 el('drawMode').onclick=()=>setMode('draw');el('writeMode').onclick=()=>setMode('write');
 for(const id of ['ratio','size','customWidth','customHeight'])el(id).oninput=showSize;
@@ -267,8 +330,8 @@ el('useDraft').onclick=()=>{const text=el('draftText').value.trim();if(!text)ret
 showSize();
 document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>button.closest('dialog').close());
 async function poll(){
-  if(!document.hidden&&!el('nodes').open&&!el('pair').open)await refresh();
+  if(!document.hidden&&!el('nodes').open)await refresh();
   setTimeout(poll,[...jobs.values()].some(j=>pendingStates.has(j.status))?12000:60000);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
-list();preview();poll();
+setMode(mode,false);list();preview();poll();

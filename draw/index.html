@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#edf5e9"><meta name="color-scheme" content="light">
-<title>独立画室 · 咕咕叽</title><link rel="stylesheet" href="./studio.css?v=atelier-mint-3"><script defer src="./studio.js?v=atelier-mint-3"></script>
+<title>独立画室 · 咕咕叽</title><link rel="stylesheet" href="./studio.css?v=atelier-open-1"><script defer src="./studio.js?v=atelier-open-1"></script>
 </head><body>
 <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-star" viewBox="0 0 32 32"><path d="M16 1c1.5 9 4.3 12 14.7 15C20.5 18.6 17.6 21.5 16 31 13.9 21.6 10.7 18.3 1.2 16 10.8 13.7 14.2 10.2 16 1Z" fill="currentColor"/></symbol>
@@ -20,7 +20,7 @@
   </svg>
 <header><div class="wrap navrow">
 <a class="brand" href="./" aria-label="咕咕叽独立画室首页"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 2c4.1 11.5 8.6 16 22 22-13.4 5.6-17.9 10.1-22 22C19.5 34 15 29.5 2 24 15 18 19.5 13.5 24 2Z" fill="currentColor"/><path d="m24 10 2 12 10 2-10 2-2 12-2-12-10-2 10-2z" fill="#edf6c5"/><circle cx="24" cy="24" r="2.2" fill="#fffdf2"/></svg></span><span>独立画室</span><i lang="fr">Atelier</i></a>
-<nav aria-label="工作台导航"><a href="#compose">创作</a><a href="#archive">作品</a><button id="connect" class="quiet">连接画室</button></nav>
+<nav aria-label="工作台导航"><a href="#compose">创作</a><a class="quiet" href="#archive">过往作品</a></nav>
 </div></header>
 <main class="wrap">
 <div class="heading"><h1>插画创作台<sup aria-hidden="true">✧</sup></h1><div class="orbit" aria-hidden="true"><i></i><i></i><i></i><b>✦</b><em>✧</em></div></div>
@@ -43,9 +43,12 @@
 <p id="feedback" role="status"></p></div>
 <div class="workflow"><span><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>MOSS × Krea <i>·</i> <small id="sizeInfo"></small></span><button id="wiring" type="button" class="textbtn">云端接线 ↗</button></div>
 </form></div>
-<section id="archive" aria-labelledby="archive-title"><div class="sectiontop"><h2 id="archive-title">作品与任务</h2><button id="refresh" class="quiet">刷新</button></div><div id="jobs"></div><div class="actions"><button id="more" class="quiet" hidden>加载更多</button><button id="stopSeries" class="quiet" hidden>当前批完成后停止</button></div></section>
+<section id="liveTasks" aria-labelledby="liveTitle" hidden><div class="sectiontop"><h2 id="liveTitle">本次任务</h2></div><div id="currentJobs"></div><button id="stopSeries" class="quiet" hidden>当前批完成后停止</button></section>
+<section id="archive" aria-labelledby="archive-title">
+<div class="sectiontop"><h2 id="archive-title">过往作品</h2><div class="actions"><button id="refresh" class="quiet" hidden>刷新</button><button id="lockArchive" class="quiet" hidden>锁定作品册</button></div></div>
+<form id="archiveGate"><label for="archivePassword">作品册密码</label><div><input type="password" id="archivePassword" maxlength="160" autocomplete="current-password" required><button class="quiet">查看过往作品</button></div><p id="archiveMsg" role="status"></p></form>
+<div id="jobs" hidden></div><button id="more" class="quiet" hidden>加载更多</button></section>
 </main>
-<dialog id="pair"><div class="modalhead"><h2>连接私人画室</h2><button data-close aria-label="关闭">×</button></div><p>在保存原图的电脑上，可直接使用本机连接。其他设备可输入同一接收端显示的连接码。</p><a class="primary link" href="http://127.0.0.1:8910/connect">连接这台电脑</a><form id="keyform"><label for="key">私人连接码</label><input type="password" id="key" autocomplete="off" required><button class="quiet">使用连接码</button></form><p id="pairmsg" role="status"></p><button id="logout" hidden class="textbtn">断开此浏览器</button></dialog>
 <dialog id="nodes"><div class="modalhead"><h2>云端收发节点</h2><button data-close aria-label="关闭">×</button></div><h3>收 · Load JSON From URL</h3><p>节点 #510 读取本次任务，分出提示词、张数和回传地址，#515、#516 分别读取宽度和高度。#446 与 #491 将前两项送入原工作流。</p><h3>发 · Image Send HTTP</h3><p>节点 #514 从 Krea 最终输出 #502 接收整批图片，直接上传原始 PNG。云端保存完成后，电脑会把原图同步到 D 盘。</p><a href="./io-nodes.json" download class="quiet link">下载收发节点画布</a><hr><button type="button" id="manual" class="quiet">为当前描述创建手动接线任务</button><p id="manualmsg" role="status"></p><textarea id="manualurl" aria-label="粘贴到接收节点的一次性任务地址" readonly hidden></textarea></dialog>
 <dialog id="viewer"><div class="modalhead"><h2>成图原图</h2><button data-close aria-label="关闭">×</button></div><img id="full" alt="当前成图原图"><div class="viewerActions"><button id="viewPrev" class="quiet">上一张</button><span id="viewPosition"></span><button id="viewNext" class="quiet">下一张</button><button id="downloadImg" class="quiet">保存原图</button></div><p id="saveNote" role="status"></p></dialog>
 
