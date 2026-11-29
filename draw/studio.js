@@ -48,6 +48,7 @@ async function api(op, params = {}, body) {
 }
 function message(error) { return error instanceof TypeError ? '网络连接中断，请刷新核对任务。' : error.message; }
 function state(job) {
+  if(job.status==='failed'&&job.failureKind==='moderation')return '内容审核未通过';
   if(job.status==='done'&&job.synced)return '已存 D 盘';
   if(job.stopAfterCurrent&&pendingStates.has(job.status))return '本批完成后停止';
   return labels[job.status] || job.status;
@@ -195,7 +196,7 @@ async function submit(manual) {
     sessionValue('draw-retry',null); currentIds.add(job.id);jobs.set(job.id,job);saveCurrent(); selected=job.id; index=0;
     list(); await preview();
     if(manual&&input) showInput(input);
-    else feedback.textContent=job.note || state(job);
+    else feedback.textContent='';
   } catch(error) { feedback.textContent=message(error); }
   finally {changing=false; el('draw').disabled=false; el('manual').disabled=false;}
 }
