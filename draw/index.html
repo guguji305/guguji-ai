@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><title>独立画室 · 咕咕叽</title><link rel="stylesheet" href="./studio.css"><script defer src="./studio.js"></script></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><title>独立画室 · 咕咕叽</title><link rel="stylesheet" href="./studio.css"><script defer src="./studio.js?v=mint-1"></script></head>
 <body>
 <header><div class="wrap topline"><a class="brand" href="./"><i aria-hidden="true"></i>咕咕叽 <span>/</span> 独立画室</a><div class="nav"><a href="#archive">作品与任务</a><button id="connect" class="quiet">连接画室</button></div></div></header>
 <main class="wrap">
@@ -10,8 +10,8 @@
 <fieldset><legend>出图张数</legend><div class="counts"><label><input type="radio" name="count" value="1" checked><span>1 张</span></label><label><input type="radio" name="count" value="2"><span>2 张</span></label><label><input type="radio" name="count" value="3"><span>3 张</span></label><label><input type="radio" name="count" value="4"><span>4 张</span></label></div></fieldset>
 <dl class="spec"><div><dt>绘图流程</dt><dd>MOSS 首采 · Krea 二采</dd></div><div><dt>画面比例</dt><dd>16 ∶ 9</dd></div></dl>
 <div class="bottom"><button id="draw" class="primary" type="submit"><b aria-hidden="true">✧</b> 开始画图</button><p id="feedback" role="status"></p><button id="wiring" type="button" class="textbtn">查看云端收发节点</button></div></form>
-<section class="card board"><div class="sectiontop"><h2>画布预览</h2><span id="picturestate">本站画廊示例</span></div><div class="mat sample" id="mat"><img id="picture" src="./gallery-sample.webp" alt="原站画廊示例，一位浅发角色的半身立绘"><div class="markcorner a"></div><div class="markcorner b"></div></div>
-<div class="boardfoot"><div><b id="caption">画廊示例</b><small id="details">作画后可在此切换查看每一张成图。</small></div><div id="picbar" hidden><button id="prev" aria-label="上一张">‹</button><span id="position"></span><button id="next" aria-label="下一张">›</button><button id="large">原图</button></div></div></section>
+<section class="card board"><div class="sectiontop"><h2>画布预览</h2><span id="picturestate">本站画廊示例</span></div><div class="mat sample" id="mat"><img id="picture" src="./window-mint.png" alt="窗边陶盆里的薄荷，清晨的自然光照亮叶片"><div class="markcorner a"></div><div class="markcorner b"></div></div>
+<div class="boardfoot"><div><b id="caption">窗边的薄荷</b><small id="details">窗边的一盆薄荷，清晨，自然光，植物插画。</small></div><div id="picbar" hidden><button id="prev" aria-label="上一张">‹</button><span id="position"></span><button id="next" aria-label="下一张">›</button><button id="large">原图</button></div></div></section>
 </div>
 <section id="archive"><div class="sectiontop"><h2>作品与任务</h2><button id="refresh" class="quiet">刷新</button></div><div id="jobs"></div><button id="more" class="quiet" hidden>加载更多</button></section>
 </main>

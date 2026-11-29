@@ -1,5 +1,9 @@
 'use strict';
 const el = id => document.getElementById(id);
+const sample = {
+  src:el('picture').getAttribute('src'), alt:el('picture').alt,
+  title:el('caption').textContent, prompt:el('details').textContent
+};
 const endpoint = 'https://guguji-paint-desk.vercel.app/api/wire';
 const storageKey = 'guguji-studio-owner';
 const keyFormat = /^[A-Za-z0-9_-]{40,80}$/;
@@ -62,10 +66,10 @@ async function preview() {
   el('mat').classList.toggle('sample', !job); el('picbar').hidden=!hasImage;
   el('manualurl').hidden=true; el('manualurl').value='';
   if (!job) {
-    currentImage=''; el('picture').src='./gallery-sample.webp'; el('picture').hidden=false;
-    el('picture').alt='原站画廊示例，一位浅发角色的半身立绘';
-    el('picturestate').textContent='本站画廊示例'; el('caption').textContent='画廊示例';
-    el('details').textContent='作画后可在此切换查看每一张成图。'; return;
+    currentImage=''; el('picture').src=sample.src; el('picture').hidden=false;
+    el('picture').alt=sample.alt;
+    el('picturestate').textContent='本站画廊示例'; el('caption').textContent=sample.title;
+    el('details').textContent=sample.prompt; return;
   }
   el('caption').textContent=job.prompt; el('picturestate').textContent=state(job);
   const pic=job.images?.[index];
@@ -97,7 +101,7 @@ async function refresh(more=false) {
       if(owner!==identity)return;
       jobs.set(job.id,latest);
     }
-    if(!selected) selected=page.jobs[0]?.id||'';
+    if(!selected) selected=page.jobs.find(job=>job.status==='running'||job.status==='submitting')?.id||'';
     list(); await preview();
   } catch(error) { if(owner===identity) el('feedback').textContent=message(error); }
   finally { refreshing=false; }
