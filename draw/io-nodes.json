@@ -1,8 +1,8 @@
 {
   "id": "6636c465-e97e-42d5-aa8e-df2c4bbd1fcb",
   "revision": 0,
-  "last_node_id": 516,
-  "last_link_id": 841,
+  "last_node_id": 521,
+  "last_link_id": 849,
   "nodes": [
     {
       "id": 510,
@@ -45,7 +45,8 @@
             829,
             830,
             832,
-            833
+            833,
+            844
           ],
           "slot_index": 0
         }
@@ -92,7 +93,7 @@
         {
           "name": "STRING",
           "type": "STRING",
-          "links": null,
+          "links": [],
           "slot_index": 0
         }
       ],
@@ -137,7 +138,7 @@
         {
           "name": "STRING",
           "type": "STRING",
-          "links": null,
+          "links": [],
           "slot_index": 0
         }
       ],
@@ -200,8 +201,8 @@
       "id": 514,
       "type": "Image Send HTTP",
       "pos": [
-        1000,
-        400
+        1270,
+        440
       ],
       "size": [
         340,
@@ -214,7 +215,7 @@
         {
           "name": "images",
           "type": "IMAGE",
-          "link": null
+          "link": 843
         },
         {
           "name": "additional_request_headers",
@@ -250,13 +251,15 @@
         {
           "name": "status_code",
           "type": "INT",
-          "links": null,
+          "links": [
+            845
+          ],
           "slot_index": 0
         },
         {
           "name": "result_text",
           "type": "STRING",
-          "links": null,
+          "links": [],
           "slot_index": 1
         }
       ],
@@ -303,7 +306,7 @@
         {
           "name": "INT",
           "type": "INT",
-          "links": null,
+          "links": [],
           "slot_index": 0
         }
       ],
@@ -348,7 +351,7 @@
         {
           "name": "INT",
           "type": "INT",
-          "links": null,
+          "links": [],
           "slot_index": 0
         }
       ],
@@ -359,6 +362,311 @@
         "height"
       ],
       "title": "画室 · 画面高度"
+    },
+    {
+      "mode": 0,
+      "outputs": [
+        {
+          "name": "image_urls",
+          "label": "image_urls",
+          "type": "STRING",
+          "localized_name": "image_urls",
+          "links": []
+        },
+        {
+          "name": "images",
+          "label": "images",
+          "type": "IMAGE",
+          "localized_name": "images",
+          "links": [
+            843
+          ]
+        }
+      ],
+      "size": [
+        270,
+        290.0000000000002
+      ],
+      "pos": [
+        900,
+        680
+      ],
+      "widgets_values": [
+        "Guguji"
+      ],
+      "inputs": [
+        {
+          "name": "images",
+          "link": null,
+          "label": "images",
+          "type": "IMAGE",
+          "localized_name": "images"
+        },
+        {
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "name": "filename_prefix",
+          "label": "filename_prefix",
+          "type": "STRING",
+          "localized_name": "filename_prefix",
+          "link": null
+        }
+      ],
+      "flags": {},
+      "id": 469,
+      "type": "SaveImage",
+      "properties": {
+        "widget_ue_connectable": {},
+        "Node name for S&R": "SaveImage"
+      },
+      "order": 56,
+      "title": "画室 · 返回 PNG 原图"
+    },
+    {
+      "id": 517,
+      "type": "GetTextFromJson",
+      "title": "画室 · 本次收图回执地址",
+      "pos": [
+        500,
+        625
+      ],
+      "size": [
+        290,
+        85
+      ],
+      "flags": {},
+      "order": 64,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "json",
+          "type": "JSON",
+          "link": 844
+        },
+        {
+          "name": "key",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "key"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            846
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetTextFromJson"
+      },
+      "widgets_values": [
+        "finish_url"
+      ]
+    },
+    {
+      "id": 518,
+      "type": "IntToString",
+      "title": "上传回执 · HTTP 状态码",
+      "pos": [
+        1670,
+        430
+      ],
+      "size": [
+        240,
+        74
+      ],
+      "flags": {},
+      "order": 65,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "type": "INT",
+          "link": 845,
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            847
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "IntToString"
+      },
+      "widgets_values": [
+        0
+      ]
+    },
+    {
+      "id": 519,
+      "type": "StringConcatenate",
+      "title": "整批上传后 · 请求画室回执",
+      "pos": [
+        1960,
+        445
+      ],
+      "size": [
+        285,
+        145
+      ],
+      "flags": {},
+      "order": 66,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "string_a",
+          "type": "STRING",
+          "link": 846,
+          "widget": {
+            "name": "string_a"
+          }
+        },
+        {
+          "name": "string_b",
+          "type": "STRING",
+          "link": 847,
+          "widget": {
+            "name": "string_b"
+          }
+        },
+        {
+          "name": "delimiter",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "delimiter"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            848
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "StringConcatenate"
+      },
+      "widgets_values": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "id": 520,
+      "type": "LoadJsonFromUrl",
+      "title": "画室已收图 · 结束本次工作流",
+      "pos": [
+        2300,
+        445
+      ],
+      "size": [
+        305,
+        95
+      ],
+      "flags": {},
+      "order": 67,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "url",
+          "type": "STRING",
+          "link": 848,
+          "widget": {
+            "name": "url"
+          }
+        },
+        {
+          "name": "print_to_console",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "print_to_console"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "JSON",
+          "type": "JSON",
+          "links": [
+            849
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadJsonFromUrl"
+      },
+      "widgets_values": [
+        "",
+        false
+      ]
+    },
+    {
+      "id": 521,
+      "type": "GetBoolFromJson",
+      "title": "回执未确认时 · 保留原图输出",
+      "pos": [
+        2670,
+        445
+      ],
+      "size": [
+        280,
+        85
+      ],
+      "flags": {},
+      "order": 68,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "json",
+          "type": "JSON",
+          "link": 849
+        },
+        {
+          "name": "key",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "key"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetBoolFromJson"
+      },
+      "widgets_values": [
+        "received"
+      ]
     }
   ],
   "links": [
@@ -407,6 +715,62 @@
       510,
       0,
       516,
+      0,
+      "JSON"
+    ],
+    [
+      843,
+      469,
+      1,
+      514,
+      0,
+      "IMAGE"
+    ],
+    [
+      844,
+      510,
+      0,
+      517,
+      0,
+      "JSON"
+    ],
+    [
+      845,
+      514,
+      0,
+      518,
+      0,
+      "INT"
+    ],
+    [
+      846,
+      517,
+      0,
+      519,
+      0,
+      "STRING"
+    ],
+    [
+      847,
+      518,
+      0,
+      519,
+      1,
+      "STRING"
+    ],
+    [
+      848,
+      519,
+      0,
+      520,
+      0,
+      "STRING"
+    ],
+    [
+      849,
+      520,
+      0,
+      521,
       0,
       "JSON"
     ]
