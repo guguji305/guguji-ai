@@ -1,0 +1,316 @@
+{
+  "last_node_id": 514,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 510,
+      "type": "LoadJsonFromUrl",
+      "pos": [
+        0,
+        195
+      ],
+      "size": [
+        340,
+        112
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "url",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "url"
+          }
+        },
+        {
+          "name": "print_to_console",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "print_to_console"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "JSON",
+          "type": "JSON",
+          "links": [
+            1,
+            2,
+            3
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadJsonFromUrl"
+      },
+      "widgets_values": [
+        "",
+        false
+      ],
+      "title": "画室 API 配置 · 接收任务"
+    },
+    {
+      "id": 511,
+      "type": "GetTextFromJson",
+      "pos": [
+        470,
+        0
+      ],
+      "size": [
+        340,
+        112
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "json",
+          "type": "JSON",
+          "link": 1
+        },
+        {
+          "name": "key",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "key"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetTextFromJson"
+      },
+      "widgets_values": [
+        "prompt"
+      ],
+      "title": "画室 · 读提示词"
+    },
+    {
+      "id": 512,
+      "type": "GetTextFromJson",
+      "pos": [
+        470,
+        195
+      ],
+      "size": [
+        340,
+        112
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "json",
+          "type": "JSON",
+          "link": 2
+        },
+        {
+          "name": "key",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "key"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetTextFromJson"
+      },
+      "widgets_values": [
+        "count"
+      ],
+      "title": "画室 · 读出图张数"
+    },
+    {
+      "id": 513,
+      "type": "GetTextFromJson",
+      "pos": [
+        470,
+        390
+      ],
+      "size": [
+        340,
+        112
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "json",
+          "type": "JSON",
+          "link": 3
+        },
+        {
+          "name": "key",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "key"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            4
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetTextFromJson"
+      },
+      "widgets_values": [
+        "upload_url"
+      ],
+      "title": "画室 · 读本次回传地址"
+    },
+    {
+      "id": 514,
+      "type": "Image Send HTTP",
+      "pos": [
+        935,
+        355
+      ],
+      "size": [
+        340,
+        165
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "additional_request_headers",
+          "type": "DICT",
+          "link": null
+        },
+        {
+          "name": "url",
+          "type": "STRING",
+          "link": 4,
+          "widget": {
+            "name": "url"
+          }
+        },
+        {
+          "name": "method_type",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "method_type"
+          }
+        },
+        {
+          "name": "request_field_name",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "request_field_name"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "status_code",
+          "type": "INT",
+          "links": null,
+          "slot_index": 0
+        },
+        {
+          "name": "result_text",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Image Send HTTP"
+      },
+      "widgets_values": [
+        "example.com",
+        "put",
+        "image"
+      ],
+      "title": "画室 API 推送 · 回传整批成图"
+    }
+  ],
+  "links": [
+    [
+      1,
+      510,
+      0,
+      511,
+      0,
+      "JSON"
+    ],
+    [
+      2,
+      510,
+      0,
+      512,
+      0,
+      "JSON"
+    ],
+    [
+      3,
+      510,
+      0,
+      513,
+      0,
+      "JSON"
+    ],
+    [
+      4,
+      513,
+      0,
+      514,
+      2,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.69,
+      "offset": [
+        90,
+        80
+      ]
+    }
+  },
+  "version": 0.4
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><title>独立画室 · 咕咕叽</title><link rel="stylesheet" href="./studio.css"><script defer src="./studio.js"></script></head>
+<body>
+<header><div class="wrap topline"><a class="brand" href="./"><i aria-hidden="true"></i>咕咕叽 <span>/</span> 独立画室</a><div class="nav"><a href="#archive">作品与任务</a><button id="connect" class="quiet">连接画室</button></div></div></header>
+<main class="wrap">
+<div class="heading"><div><p class="eyebrow">GUGUJI STUDIO</p><h1>绘图工作台</h1></div><span class="flowtag">MOSS <em>×</em> Krea</span></div>
+<div class="desk">
+<form id="compose" class="card controls"><div class="sectiontop"><h2>画面设置</h2><span>云端工作流</span></div>
+<label for="prompt">画面描述</label><textarea id="prompt" maxlength="8000" rows="7" placeholder="写下你想画的角色、动作、场景和光线…" required></textarea>
+<fieldset><legend>出图张数</legend><div class="counts"><label><input type="radio" name="count" value="1" checked><span>1 张</span></label><label><input type="radio" name="count" value="2"><span>2 张</span></label><label><input type="radio" name="count" value="3"><span>3 张</span></label><label><input type="radio" name="count" value="4"><span>4 张</span></label></div></fieldset>
+<dl class="spec"><div><dt>绘图流程</dt><dd>MOSS 首采 · Krea 二采</dd></div><div><dt>画面比例</dt><dd>16 ∶ 9</dd></div></dl>
+<div class="bottom"><button id="draw" class="primary" type="submit"><b aria-hidden="true">✧</b> 开始画图</button><p id="feedback" role="status"></p><button id="wiring" type="button" class="textbtn">查看云端收发节点</button></div></form>
+<section class="card board"><div class="sectiontop"><h2>画布预览</h2><span id="picturestate">本站画廊示例</span></div><div class="mat sample" id="mat"><img id="picture" src="./gallery-sample.webp" alt="原站画廊示例，一位浅发角色的半身立绘"><div class="markcorner a"></div><div class="markcorner b"></div></div>
+<div class="boardfoot"><div><b id="caption">画廊示例</b><small id="details">作画后可在此切换查看每一张成图。</small></div><div id="picbar" hidden><button id="prev" aria-label="上一张">‹</button><span id="position"></span><button id="next" aria-label="下一张">›</button><button id="large">原图</button></div></div></section>
+</div>
+<section id="archive"><div class="sectiontop"><h2>作品与任务</h2><button id="refresh" class="quiet">刷新</button></div><div id="jobs"></div><button id="more" class="quiet" hidden>加载更多</button></section>
+</main>
+<dialog id="pair"><div class="modalhead"><h2>连接私人画室</h2><button data-close aria-label="关闭">×</button></div><p>在保存原图的电脑上，可直接使用本机连接。其他设备可输入同一接收端显示的连接码。</p><a class="primary link" href="http://127.0.0.1:8910/connect">连接这台电脑</a><form id="keyform"><label for="key">私人连接码</label><input type="password" id="key" autocomplete="off" required><button class="quiet">使用连接码</button></form><p id="pairmsg" role="status"></p><button id="logout" hidden class="textbtn">断开此浏览器</button></dialog>
+<dialog id="nodes"><div class="modalhead"><h2>云端收发节点</h2><button data-close aria-label="关闭">×</button></div><h3>收 · Load JSON From URL</h3><p>节点 #510 读取本次任务，分出提示词、张数和回传地址。#446 与 #491 将前两项送入原工作流。</p><h3>发 · Image Send HTTP</h3><p>节点 #514 从 Krea 最终输出 #502 接收整批图片，直接上传原始 PNG。云端保存完成后，电脑会把原图同步到 D 盘。</p><a href="./io-nodes.json" download class="quiet link">下载收发节点画布</a><hr><button type="button" id="manual" class="quiet">为当前描述创建手动接线任务</button><p id="manualmsg" role="status"></p><textarea id="manualurl" aria-label="粘贴到接收节点的一次性任务地址" readonly hidden></textarea></dialog>
+<dialog id="viewer"><div class="modalhead"><h2>成图原图</h2><button data-close aria-label="关闭">×</button></div><img id="full" alt="当前成图原图"></dialog>
+</body></html>
