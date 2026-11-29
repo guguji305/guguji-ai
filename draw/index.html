@@ -1,21 +1,52 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><title>独立画室 · 咕咕叽</title><link rel="stylesheet" href="./studio.css"><script defer src="./studio.js?v=mint-1"></script></head>
-<body>
-<header><div class="wrap topline"><a class="brand" href="./"><i aria-hidden="true"></i>咕咕叽 <span>/</span> 独立画室</a><div class="nav"><a href="#archive">作品与任务</a><button id="connect" class="quiet">连接画室</button></div></div></header>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#edf5e9"><meta name="color-scheme" content="light">
+<title>独立画室 · 咕咕叽</title><link rel="stylesheet" href="./studio.css?v=atelier-mint-3"><script defer src="./studio.js?v=atelier-mint-3"></script>
+</head><body>
+<svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-star" viewBox="0 0 32 32"><path d="M16 1c1.5 9 4.3 12 14.7 15C20.5 18.6 17.6 21.5 16 31 13.9 21.6 10.7 18.3 1.2 16 10.8 13.7 14.2 10.2 16 1Z" fill="currentColor"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 3.5c.8 5.1 2.5 6.8 7.5 8-5 1.1-6.8 3-7.5 8-.9-5.1-2.5-6.9-7.5-8 5-1.2 6.7-3 7.5-8Z" fill="currentColor"/><path d="m18.3 2.1.9 2.6 2.6.9-2.6.8-.9 2.6-.8-2.6-2.6-.8 2.6-.9z" fill="currentColor"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.75"/><path d="M9.4 9.2a2.7 2.7 0 1 1 4.3 2.2c-1.1.7-1.8 1.3-1.8 2.4"/><circle cx="12" cy="16.75" r=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="m4.1 15.9-.8 4.7 4.7-.9L20 7.8a1.7 1.7 0 0 0 0-2.4l-1.7-1.7a1.7 1.7 0 0 0-2.4 0L4.1 15.9Zm9.8-10.1 4.2 4.1M4.5 15.8l3.7 3.7"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.2" y="4.2" width="17.6" height="15.6" rx="2.4"/><circle cx="8.8" cy="9.6" r="1.35"/><path d="m5.1 17.4 5.1-4.9 2.7 2.2 3.4-3.5 4.2 4.4"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3.8H3.8V8m12.2-4.2h4.2V8M3.8 16v4.2H8M20.2 16v4.2H16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-8.6 9L12 17l8.7-5m-17.3 4.3L12 21l8.7-4.7"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.3" transform="rotate(-8 12 12)"/><path d="m8.7 8.9.01 0m6.8 6.2.01 0m-3.5-3.1.01 0" stroke-width="2.8"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M13 4h7v7m-1-6L9 15"/><path d="M10 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+  </svg>
+<header><div class="wrap navrow">
+<a class="brand" href="./" aria-label="咕咕叽独立画室首页"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 2c4.1 11.5 8.6 16 22 22-13.4 5.6-17.9 10.1-22 22C19.5 34 15 29.5 2 24 15 18 19.5 13.5 24 2Z" fill="currentColor"/><path d="m24 10 2 12 10 2-10 2-2 12-2-12-10-2 10-2z" fill="#edf6c5"/><circle cx="24" cy="24" r="2.2" fill="#fffdf2"/></svg></span><span>独立画室</span><i lang="fr">Atelier</i></a>
+<nav aria-label="工作台导航"><a href="#compose">创作</a><a href="#archive">作品</a><button id="connect" class="quiet">连接画室</button></nav>
+</div></header>
 <main class="wrap">
-<div class="heading"><div><p class="eyebrow">GUGUJI STUDIO</p><h1>绘图工作台</h1></div><span class="flowtag">MOSS <em>×</em> Krea</span></div>
+<div class="heading"><h1>插画创作台<sup aria-hidden="true">✧</sup></h1><div class="orbit" aria-hidden="true"><i></i><i></i><i></i><b>✦</b><em>✧</em></div></div>
 <div class="desk">
-<form id="compose" class="card controls"><div class="sectiontop"><h2>画面设置</h2><span>云端工作流</span></div>
-<label for="prompt">画面描述</label><textarea id="prompt" maxlength="8000" rows="7" placeholder="写下你想画的角色、动作、场景和光线…" required></textarea>
-<fieldset><legend>出图张数</legend><div class="counts"><label><input type="radio" name="count" value="1" checked><span>1 张</span></label><label><input type="radio" name="count" value="2"><span>2 张</span></label><label><input type="radio" name="count" value="3"><span>3 张</span></label><label><input type="radio" name="count" value="4"><span>4 张</span></label></div></fieldset>
-<dl class="spec"><div><dt>绘图流程</dt><dd>MOSS 首采 · Krea 二采</dd></div><div><dt>画面比例</dt><dd>16 ∶ 9</dd></div></dl>
-<div class="bottom"><button id="draw" class="primary" type="submit"><b aria-hidden="true">✧</b> 开始画图</button><p id="feedback" role="status"></p><button id="wiring" type="button" class="textbtn">查看云端收发节点</button></div></form>
-<section class="card board"><div class="sectiontop"><h2>画布预览</h2><span id="picturestate">本站画廊示例</span></div><div class="mat sample" id="mat"><img id="picture" src="./window-mint.png" alt="窗边陶盆里的薄荷，清晨的自然光照亮叶片"><div class="markcorner a"></div><div class="markcorner b"></div></div>
-<div class="boardfoot"><div><b id="caption">窗边的薄荷</b><small id="details">窗边的一盆薄荷，清晨，自然光，植物插画。</small></div><div id="picbar" hidden><button id="prev" aria-label="上一张">‹</button><span id="position"></span><button id="next" aria-label="下一张">›</button><button id="large">原图</button></div></div></section>
-</div>
-<section id="archive"><div class="sectiontop"><h2>作品与任务</h2><button id="refresh" class="quiet">刷新</button></div><div id="jobs"></div><button id="more" class="quiet" hidden>加载更多</button></section>
+<section class="board" aria-labelledby="work-title">
+<div class="sectiontop"><h2 id="work-title"><svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>作品预览</h2><button id="large" class="expand" aria-label="放大画布原图"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg>放大</button></div>
+<div id="draftPanel" hidden><label for="draftText">提示词定稿</label><textarea id="draftText" maxlength="8000" spellcheck="false" placeholder="模型写好的英文正文和选用的 LoRA 会显示在这里。"></textarea><div><button type="button" class="expand" id="copyDraft">复制提示词</button><button type="button" class="expand" id="useDraft">用这版出图 →</button></div><p id="draftNote" role="status"></p></div>
+<figure id="pictureFigure"><div class="mat sample" id="mat"><img id="picture" src="./window-mint.png" width="1920" height="1088" fetchpriority="high" alt="窗边陶盆里的薄荷，清晨的自然光照亮叶片"><div class="wait" id="waiting" hidden><b aria-hidden="true">✦</b><strong id="waitTitle"></strong><span id="waitNote"></span></div></div>
+<div id="picbar" hidden><button id="prev" aria-label="上一张">‹ 上一张</button><span id="position" aria-live="polite"></span><button id="next" aria-label="下一张">下一张 ›</button></div>
+<figcaption><div><b id="caption">窗边的薄荷</b><small id="details">窗边的一盆薄荷，清晨，自然光，植物插画。</small></div><span id="picturestate">示例作品</span></figcaption></figure>
+</section>
+<form id="compose" class="composer">
+<div class="modes" role="group" aria-label="创作模式"><button type="button" id="drawMode" aria-pressed="true">出图</button><button type="button" id="writeMode" aria-pressed="false">写提示词</button></div>
+<div class="sectiontop"><h2><label for="prompt"><svg class="icon" aria-hidden="true"><use href="#i-pen"></use></svg>画面描述</label></h2><kbd title="提交画面描述">Ctrl ↵</kbd></div>
+<textarea id="prompt" maxlength="8000" rows="4" placeholder="写下想画的主体、场景和光线…" required></textarea>
+<div class="ideas"><span>灵感起笔</span><div><button type="button" data-idea="mint">窗边薄荷</button><button type="button" data-idea="coast">海边来信</button><button type="button" data-idea="rain">雨后花市</button></div></div>
+<div class="generate"><div id="sizeControls"><div class="dimensions"><label>画面比例<select id="ratio"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:3</option><option>3:4</option><option>3:2</option><option>2:3</option><option value="custom">自定义宽高</option></select></label><label id="sizeLabel">画面大小<select id="size"><option value="0">小幅</option><option value="1">标准</option><option value="2" selected>精细</option></select></label></div><div id="customSize" class="dimensions" hidden><label>宽度（px）<input id="customWidth" type="number" min="256" max="4096" step="16" value="1920" disabled></label><label>高度（px）<input id="customHeight" type="number" min="256" max="4096" step="16" value="1088" disabled></label></div><div class="countrow"><label for="count">出图张数</label><div class="stepper"><button type="button" id="minus" aria-label="减少一张">−</button><input id="count" name="count" type="number" inputmode="numeric" min="1" step="1" value="1" required><button type="button" id="plus" aria-label="增加一张">+</button></div></div>
+<p id="batchHint" aria-live="polite"></p></div>
+<button id="draw" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg><span id="drawLabel">生成插画</span></button>
+<p id="feedback" role="status"></p></div>
+<div class="workflow"><span><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>MOSS × Krea <i>·</i> <small id="sizeInfo"></small></span><button id="wiring" type="button" class="textbtn">云端接线 ↗</button></div>
+</form></div>
+<section id="archive" aria-labelledby="archive-title"><div class="sectiontop"><h2 id="archive-title">作品与任务</h2><button id="refresh" class="quiet">刷新</button></div><div id="jobs"></div><div class="actions"><button id="more" class="quiet" hidden>加载更多</button><button id="stopSeries" class="quiet" hidden>当前批完成后停止</button></div></section>
 </main>
 <dialog id="pair"><div class="modalhead"><h2>连接私人画室</h2><button data-close aria-label="关闭">×</button></div><p>在保存原图的电脑上，可直接使用本机连接。其他设备可输入同一接收端显示的连接码。</p><a class="primary link" href="http://127.0.0.1:8910/connect">连接这台电脑</a><form id="keyform"><label for="key">私人连接码</label><input type="password" id="key" autocomplete="off" required><button class="quiet">使用连接码</button></form><p id="pairmsg" role="status"></p><button id="logout" hidden class="textbtn">断开此浏览器</button></dialog>
-<dialog id="nodes"><div class="modalhead"><h2>云端收发节点</h2><button data-close aria-label="关闭">×</button></div><h3>收 · Load JSON From URL</h3><p>节点 #510 读取本次任务，分出提示词、张数和回传地址。#446 与 #491 将前两项送入原工作流。</p><h3>发 · Image Send HTTP</h3><p>节点 #514 从 Krea 最终输出 #502 接收整批图片，直接上传原始 PNG。云端保存完成后，电脑会把原图同步到 D 盘。</p><a href="./io-nodes.json" download class="quiet link">下载收发节点画布</a><hr><button type="button" id="manual" class="quiet">为当前描述创建手动接线任务</button><p id="manualmsg" role="status"></p><textarea id="manualurl" aria-label="粘贴到接收节点的一次性任务地址" readonly hidden></textarea></dialog>
-<dialog id="viewer"><div class="modalhead"><h2>成图原图</h2><button data-close aria-label="关闭">×</button></div><img id="full" alt="当前成图原图"></dialog>
+<dialog id="nodes"><div class="modalhead"><h2>云端收发节点</h2><button data-close aria-label="关闭">×</button></div><h3>收 · Load JSON From URL</h3><p>节点 #510 读取本次任务，分出提示词、张数和回传地址，#515、#516 分别读取宽度和高度。#446 与 #491 将前两项送入原工作流。</p><h3>发 · Image Send HTTP</h3><p>节点 #514 从 Krea 最终输出 #502 接收整批图片，直接上传原始 PNG。云端保存完成后，电脑会把原图同步到 D 盘。</p><a href="./io-nodes.json" download class="quiet link">下载收发节点画布</a><hr><button type="button" id="manual" class="quiet">为当前描述创建手动接线任务</button><p id="manualmsg" role="status"></p><textarea id="manualurl" aria-label="粘贴到接收节点的一次性任务地址" readonly hidden></textarea></dialog>
+<dialog id="viewer"><div class="modalhead"><h2>成图原图</h2><button data-close aria-label="关闭">×</button></div><img id="full" alt="当前成图原图"><div class="viewerActions"><button id="viewPrev" class="quiet">上一张</button><span id="viewPosition"></span><button id="viewNext" class="quiet">下一张</button><button id="downloadImg" class="quiet">保存原图</button></div><p id="saveNote" role="status"></p></dialog>
+
 </body></html>

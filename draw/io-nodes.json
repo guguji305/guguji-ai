@@ -1,13 +1,15 @@
 {
-  "last_node_id": 514,
-  "last_link_id": 4,
+  "id": "6636c465-e97e-42d5-aa8e-df2c4bbd1fcb",
+  "revision": 0,
+  "last_node_id": 516,
+  "last_link_id": 841,
   "nodes": [
     {
       "id": 510,
       "type": "LoadJsonFromUrl",
       "pos": [
-        0,
-        195
+        0.0,
+        90.0
       ],
       "size": [
         340,
@@ -39,9 +41,11 @@
           "name": "JSON",
           "type": "JSON",
           "links": [
-            1,
-            2,
-            3
+            828,
+            829,
+            830,
+            832,
+            833
           ],
           "slot_index": 0
         }
@@ -59,8 +63,8 @@
       "id": 511,
       "type": "GetTextFromJson",
       "pos": [
-        470,
-        0
+        500.0,
+        -250.0
       ],
       "size": [
         340,
@@ -73,7 +77,7 @@
         {
           "name": "json",
           "type": "JSON",
-          "link": 1
+          "link": 828
         },
         {
           "name": "key",
@@ -104,8 +108,8 @@
       "id": 512,
       "type": "GetTextFromJson",
       "pos": [
-        470,
-        195
+        500.0,
+        -75.0
       ],
       "size": [
         340,
@@ -118,7 +122,7 @@
         {
           "name": "json",
           "type": "JSON",
-          "link": 2
+          "link": 829
         },
         {
           "name": "key",
@@ -149,8 +153,8 @@
       "id": 513,
       "type": "GetTextFromJson",
       "pos": [
-        470,
-        390
+        500.0,
+        450.0000000000002
       ],
       "size": [
         340,
@@ -163,7 +167,7 @@
         {
           "name": "json",
           "type": "JSON",
-          "link": 3
+          "link": 830
         },
         {
           "name": "key",
@@ -179,7 +183,7 @@
           "name": "STRING",
           "type": "STRING",
           "links": [
-            4
+            831
           ],
           "slot_index": 0
         }
@@ -196,8 +200,8 @@
       "id": 514,
       "type": "Image Send HTTP",
       "pos": [
-        935,
-        355
+        1000,
+        400
       ],
       "size": [
         340,
@@ -220,7 +224,7 @@
         {
           "name": "url",
           "type": "STRING",
-          "link": 4,
+          "link": 831,
           "widget": {
             "name": "url"
           }
@@ -265,11 +269,101 @@
         "image"
       ],
       "title": "画室 API 推送 · 回传整批成图"
+    },
+    {
+      "id": 515,
+      "type": "GetIntFromJson",
+      "pos": [
+        500.0,
+        100.0
+      ],
+      "size": [
+        340,
+        112
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "json",
+          "type": "JSON",
+          "link": 832
+        },
+        {
+          "name": "key",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "key"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetIntFromJson"
+      },
+      "widgets_values": [
+        "width"
+      ],
+      "title": "画室 · 画面宽度"
+    },
+    {
+      "id": 516,
+      "type": "GetIntFromJson",
+      "pos": [
+        500.0,
+        275.0
+      ],
+      "size": [
+        340,
+        112
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "json",
+          "type": "JSON",
+          "link": 833
+        },
+        {
+          "name": "key",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "key"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetIntFromJson"
+      },
+      "widgets_values": [
+        "height"
+      ],
+      "title": "画室 · 画面高度"
     }
   ],
   "links": [
     [
-      1,
+      828,
       510,
       0,
       511,
@@ -277,7 +371,7 @@
       "JSON"
     ],
     [
-      2,
+      829,
       510,
       0,
       512,
@@ -285,7 +379,7 @@
       "JSON"
     ],
     [
-      3,
+      830,
       510,
       0,
       513,
@@ -293,22 +387,38 @@
       "JSON"
     ],
     [
-      4,
+      831,
       513,
       0,
       514,
       2,
       "STRING"
+    ],
+    [
+      832,
+      510,
+      0,
+      515,
+      0,
+      "JSON"
+    ],
+    [
+      833,
+      510,
+      0,
+      516,
+      0,
+      "JSON"
     ]
   ],
   "groups": [],
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.69,
+      "scale": 0.65,
       "offset": [
-        90,
-        80
+        65,
+        330
       ]
     }
   },
