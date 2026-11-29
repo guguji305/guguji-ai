@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#edf5e9"><meta name="color-scheme" content="light">
-<title>独立画室 · 咕咕叽</title><link rel="stylesheet" href="./studio.css?v=atelier-open-1"><script defer src="./studio.js?v=atelier-open-1"></script>
+<title>独立画室 · 咕咕叽</title><link rel="stylesheet" href="./studio.css?v=atelier-image-1"><script defer src="./studio.js?v=atelier-image-1"></script>
 </head><body>
 <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-star" viewBox="0 0 32 32"><path d="M16 1c1.5 9 4.3 12 14.7 15C20.5 18.6 17.6 21.5 16 31 13.9 21.6 10.7 18.3 1.2 16 10.8 13.7 14.2 10.2 16 1Z" fill="currentColor"/></symbol>
@@ -27,14 +27,12 @@
 <div class="desk">
 <section class="board" aria-labelledby="work-title">
 <div class="sectiontop"><h2 id="work-title"><svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>作品预览</h2><button id="large" class="expand" aria-label="放大画布原图"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg>放大</button></div>
-<div id="draftPanel" hidden><label for="draftText">提示词定稿</label><textarea id="draftText" maxlength="8000" spellcheck="false" placeholder="模型写好的英文正文和选用的 LoRA 会显示在这里。"></textarea><div><button type="button" class="expand" id="copyDraft">复制提示词</button><button type="button" class="expand" id="useDraft">用这版出图 →</button></div><p id="draftNote" role="status"></p></div>
 <figure id="pictureFigure"><div class="mat sample" id="mat"><img id="picture" src="./window-mint.png" width="1920" height="1088" fetchpriority="high" alt="窗边陶盆里的薄荷，清晨的自然光照亮叶片"><div class="wait" id="waiting" hidden><b aria-hidden="true">✦</b><strong id="waitTitle"></strong><span id="waitNote"></span></div></div>
 <div id="picbar" hidden><button id="prev" aria-label="上一张">‹ 上一张</button><span id="position" aria-live="polite"></span><button id="next" aria-label="下一张">下一张 ›</button></div>
 <figcaption><div><b id="caption">窗边的薄荷</b><small id="details">窗边的一盆薄荷，清晨，自然光，植物插画。</small></div><span id="picturestate">示例作品</span></figcaption></figure>
 </section>
 <form id="compose" class="composer">
-<div class="modes" role="group" aria-label="创作模式"><button type="button" id="drawMode" aria-pressed="true">出图</button><button type="button" id="writeMode" aria-pressed="false">写提示词</button></div>
-<div class="sectiontop"><h2><label for="prompt"><svg class="icon" aria-hidden="true"><use href="#i-pen"></use></svg>画面描述</label></h2><kbd title="提交画面描述">Ctrl ↵</kbd></div>
+<div class="sectiontop"><h2><label for="prompt"><svg class="icon" aria-hidden="true"><use href="#i-pen"></use></svg>绘图提示词</label></h2><kbd title="提交画面描述">Ctrl ↵</kbd></div>
 <textarea id="prompt" maxlength="8000" rows="4" placeholder="写下想画的主体、场景和光线…" required></textarea>
 <div class="ideas"><span>灵感起笔</span><div><button type="button" data-idea="mint">窗边薄荷</button><button type="button" data-idea="coast">海边来信</button><button type="button" data-idea="rain">雨后花市</button></div></div>
 <div class="generate"><div id="sizeControls"><div class="dimensions"><label>画面比例<select id="ratio"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:3</option><option>3:4</option><option>3:2</option><option>2:3</option><option value="custom">自定义宽高</option></select></label><label id="sizeLabel">画面大小<select id="size"><option value="0">小幅</option><option value="1">标准</option><option value="2" selected>精细</option></select></label></div><div id="customSize" class="dimensions" hidden><label>宽度（px）<input id="customWidth" type="number" min="256" max="4096" step="16" value="1920" disabled></label><label>高度（px）<input id="customHeight" type="number" min="256" max="4096" step="16" value="1088" disabled></label></div><div class="countrow"><label for="count">出图张数</label><div class="stepper"><button type="button" id="minus" aria-label="减少一张">−</button><input id="count" name="count" type="number" inputmode="numeric" min="1" step="1" value="1" required><button type="button" id="plus" aria-label="增加一张">+</button></div></div>

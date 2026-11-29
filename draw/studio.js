@@ -27,7 +27,6 @@ let archiveToken='';
 let archiveTimer;
 let selected = '', index = 0, next = null, refreshing = false, changing = false, imageVersion = 0;
 let currentImage = '', currentImageAt = 0;
-let mode=sessionValue('draw-mode')==='write'?'write':'draw', prepared=false, draftJob='';
 if(new URLSearchParams(location.hash.slice(1)).has('connect')){
   history.replaceState(null,'',location.pathname+location.search);
 }
@@ -37,7 +36,7 @@ async function api(op, params = {}, body) {
   const url = new URL(endpoint);
   url.search = new URLSearchParams({op, ...params});
   const id=params.id||body?.id;
-  const creating=['submit','write','manual'].includes(op);
+  const creating=['submit','manual'].includes(op);
   const useArchive=op==='gallery'||(id&&!creating&&!currentIds.has(id)&&archiveToken);
   const headers=op==='unlock'?{}:{Authorization:useArchive?'Gallery '+archiveToken:'Guest '+guestKey};
   const options = {headers, credentials:'omit', cache:'no-store', signal:AbortSignal.timeout(65000)};
@@ -49,14 +48,11 @@ async function api(op, params = {}, body) {
 }
 function message(error) { return error instanceof TypeError ? '网络连接中断，请刷新核对任务。' : error.message; }
 function state(job) {
-  if(job.kind==='write'&&job.status==='done')return '提示词已完成';
-  if(job.kind==='write'&&job.status==='running')return '正在写提示词';
   if(job.status==='done'&&job.synced)return '已存 D 盘';
   if(job.stopAfterCurrent&&pendingStates.has(job.status))return '本批完成后停止';
   return labels[job.status] || job.status;
 }
 function progress(job) {
-  if(job.kind==='write')return '写提示词';
   return job.series ? '已出 '+job.images.length+' / '+job.count+' 张' : job.count+' 张';
 }
 function date(t) { return new Date(t).toLocaleString('zh-CN', {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }
@@ -66,7 +62,7 @@ function closeArchive(){
   if(selected&&!currentIds.has(selected)){selected='';index=0;currentImage='';}
   for(const id of ['viewer','nodes'])if(el(id).open)el(id).close();
   el('full').removeAttribute('src');el('manualurl').value='';el('manualurl').hidden=true;
-  draftJob='';el('draftText').value='';el('draftNote').textContent='';el('manualmsg').textContent='';
+  el('manualmsg').textContent='';
   el('archivePassword').value='';el('archiveMsg').textContent='';
   list();preview();
 }
@@ -76,7 +72,7 @@ function taskRow(job){
   row.className='job';row.setAttribute('aria-pressed',String(job.id===selected));
   name.textContent=job.prompt;meta.textContent=date(job.created)+' · '+progress(job);
   tag.className='status '+job.status;tag.textContent=state(job);
-  row.onclick=()=>{selected=job.id;index=0;setMode(job.kind==='write'?'write':'draw',false);list();preview();};
+  row.onclick=()=>{selected=job.id;index=0;list();preview();};
   info.append(name,meta);row.append(info,tag);return row;
 }
 function list(){
@@ -107,16 +103,6 @@ function saveCurrent(){
 }
 async function preview() {
   const version=++imageVersion, job=jobs.get(selected), hasImage=!!job?.images?.length;
-  const writing=job?.kind==='write'||(!job&&mode==='write');
-  el('draftPanel').hidden=!writing;el('pictureFigure').hidden=writing;el('large').hidden=writing;
-  if(writing){
-    if(draftJob!==(job?.id||'')||(!el('draftText').value&&job?.draft)){
-      draftJob=job?.id||'';el('draftText').value=job?.draft||'';
-    }
-    el('draftNote').textContent=job?job.note||state(job):'输入画面想法后，点「生成提示词」。';
-    el('copyDraft').disabled=el('useDraft').disabled=!el('draftText').value.trim();
-    el('stopSeries').hidden=true;return;
-  }
   el('mat').classList.toggle('sample', !job); el('picbar').hidden=!hasImage;
   el('waiting').hidden=!job||hasImage;
   el('large').disabled=!!job&&!hasImage;
@@ -153,7 +139,7 @@ async function refresh(more=false){
     if(token){
       const page=await api('gallery',more&&next?{cursor:next}:{});
       if(token!==archiveToken)return;
-      for(const job of page.jobs)jobs.set(job.id,job);
+      for(const job of page.jobs)if(job.kind!=='write')jobs.set(job.id,job);
       if(more||!next||jobs.size<=page.jobs.length)next=page.next;
     }
     const inspect=new Set([...currentIds].filter(id=>!jobs.has(id)));
@@ -162,6 +148,7 @@ async function refresh(more=false){
       try{
         const {job}=await api('status',{id});
         if(token!==archiveToken)return;
+        if(job.kind==='write'){currentIds.delete(id);jobs.delete(id);continue;}
         jobs.set(id,job);
       }catch(error){
         if(error.status!==404||!currentIds.has(id))throw error;
@@ -170,7 +157,7 @@ async function refresh(more=false){
     }
     saveCurrent();
     if(!selected||!jobs.has(selected)){
-      const latest=[...currentIds].reverse().map(id=>jobs.get(id)).find(j=>j&&(j.kind==='write')===(mode==='write'));
+      const latest=[...currentIds].reverse().map(id=>jobs.get(id)).find(Boolean);
       selected=latest?.id||'';
     }
     list();await preview();
@@ -188,20 +175,19 @@ function retryId(op,prompt,count,settings) {
 }
 async function submit(manual) {
   if(changing)return;
-  const writing=mode==='write'&&!manual;
-  const prompt=el('prompt').value.trim(), count=writing?1:el('count').valueAsNumber;
+  const prompt=el('prompt').value.trim(), count=el('count').valueAsNumber;
   if(!prompt){if(el('nodes').open)el('nodes').close(); el('prompt').focus(); el('prompt').reportValidity(); return;}
   if(!Number.isSafeInteger(count)||count<1){
     if(el('nodes').open)el('nodes').close();
     el('count').setCustomValidity('请填写有效的正整数张数');el('count').reportValidity();return;
   }
-  const feedback=el(manual?'manualmsg':'feedback'), op=manual?'manual':writing?'write':'submit';
-  const [width,height]=writing?[1920,1088]:dimensions();
-  if(!writing&&![width,height].every(n=>Number.isInteger(n)&&n>=256&&n<=4096&&n%16===0)){
+  const feedback=el(manual?'manualmsg':'feedback'), op=manual?'manual':'submit';
+  const [width,height]=dimensions();
+  if(![width,height].every(n=>Number.isInteger(n)&&n>=256&&n<=4096&&n%16===0)){
     if(el('nodes').open)el('nodes').close();
     el('feedback').textContent='宽高须为 256 至 4096 之间的 16 的倍数。';el('compose').reportValidity();return;
   }
-  const settings={width,height,prepared:prepared&&!writing&&!manual};
+  const settings={width,height};
   const id=retryId(op,prompt,count,JSON.stringify(settings));
   changing=true; el('draw').disabled=true; el('manual').disabled=true; feedback.textContent='正在连接云端…';
   try {
@@ -227,7 +213,7 @@ el('archiveGate').onsubmit=async event=>{
     archiveToken=token;el('archivePassword').value='';
     const page=await api('gallery');
     if(archiveToken!==token)return;
-    for(const job of page.jobs)jobs.set(job.id,job);
+    for(const job of page.jobs)if(job.kind!=='write')jobs.set(job.id,job);
     next=page.next;el('archiveMsg').textContent='';list();
     clearTimeout(archiveTimer);archiveTimer=setTimeout(closeArchive,Math.max(0,Number(token.split('.')[0])-Date.now()));
   }catch(error){closeArchive();el('archiveMsg').textContent=message(error);el('archivePassword').focus();}
@@ -280,7 +266,7 @@ el('downloadImg').onclick=async()=>{
   }catch{const link=document.createElement('a');link.href=src;link.target='_blank';link.rel='noopener noreferrer';link.textContent='打开原图保存';el('saveNote').replaceChildren(link);}
 };
 const ideas={mint:sample.prompt,coast:'海边小屋的窗台上放着一封信，浅蓝的海面，夏日午后，水彩插画。',rain:'雨后的花市，摊主整理白色洋桔梗，屋檐滴水，柔和的街景插画。'};
-document.querySelectorAll('[data-idea]').forEach(button=>button.onclick=()=>{prepared=false;el('prompt').value=ideas[button.dataset.idea];el('prompt').focus();});
+document.querySelectorAll('[data-idea]').forEach(button=>button.onclick=()=>{el('prompt').value=ideas[button.dataset.idea];el('prompt').focus();});
 el('prompt').onkeydown=event=>{if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();el('compose').requestSubmit();}};
 function updateCount(){
   const value=el('count').valueAsNumber, valid=Number.isSafeInteger(value)&&value>0;
@@ -308,25 +294,10 @@ function dimensions(){
 function showSize(){
   const custom=el('ratio').value==='custom';
   el('customSize').hidden=!custom;el('sizeLabel').hidden=custom;
-  el('customWidth').disabled=el('customHeight').disabled=!custom||mode==='write';
-  el('sizeInfo').textContent=mode==='write'?'提示词扩写':dimensions().map(n=>Number.isFinite(n)?n:'—').join(' × ')+' px';
+  el('customWidth').disabled=el('customHeight').disabled=!custom;
+  el('sizeInfo').textContent=dimensions().map(n=>Number.isFinite(n)?n:'—').join(' × ')+' px';
 }
-function setMode(next,reset=true){
-  mode=next; const writing=mode==='write';
-  sessionValue('draw-mode',mode);
-  el('drawMode').setAttribute('aria-pressed',String(!writing));el('writeMode').setAttribute('aria-pressed',String(writing));
-  el('sizeControls').hidden=writing;el('count').disabled=writing;el('wiring').hidden=writing;
-  el('drawLabel').textContent=writing?'生成提示词':'生成插画';showSize();
-  if(reset){
-    selected=[...currentIds].reverse().find(id=>jobs.has(id)&&(jobs.get(id).kind==='write')===writing)||'';
-    index=0;prepared=false;el('feedback').textContent='';list();preview();
-  }
-}
-el('drawMode').onclick=()=>setMode('draw');el('writeMode').onclick=()=>setMode('write');
 for(const id of ['ratio','size','customWidth','customHeight'])el(id).oninput=showSize;
-el('draftText').oninput=()=>{el('copyDraft').disabled=el('useDraft').disabled=!el('draftText').value.trim();};
-el('copyDraft').onclick=async()=>{try{await navigator.clipboard.writeText(el('draftText').value);el('draftNote').textContent='提示词已复制。';}catch{el('draftText').select();el('draftNote').textContent='已选中文本，可手动复制。';}};
-el('useDraft').onclick=()=>{const text=el('draftText').value.trim();if(!text)return;setMode('draw');el('prompt').value=text;prepared=true;el('feedback').textContent='将按这份定稿出图，可继续编辑。';el('prompt').focus();};
 showSize();
 document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>button.closest('dialog').close());
 async function poll(){
@@ -334,4 +305,4 @@ async function poll(){
   setTimeout(poll,[...jobs.values()].some(j=>pendingStates.has(j.status))?12000:60000);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
-setMode(mode,false);list();preview();poll();
+list();preview();poll();
